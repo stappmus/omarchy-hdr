@@ -22,6 +22,12 @@ With HDR on, select **Setup**. The display stays in HDR. Adjust the SDR card on 
 
 The cards are separate native Wayland surfaces. They share a 203-nit reference white before the display’s brightness curve. Highlights can extend above ordinary white. The plugin uses panel-reported luminance when available. Actual emitted brightness depends on the display. External monitors that ignore backlight adjustments in HDR may show little change from the brightness keys with the default curve. Applications need their own HDR output support.
 
+## Screenshots
+
+With HDR on, use the usual Print shortcut. The plugin converts HDR windows to SDR for screenshots and screen sharing, preserving midtones and compressing bright highlights around a 203-nit reference white. It leaves ordinary sRGB windows and the display calibration unchanged. The same correction reaches saved files, the clipboard and the selection preview.
+
+This uses Hyprland’s mirror shader and requires matching installed shader headers (tested on Hyprland 0.57.2). If the headers or capture code are incompatible, the plugin leaves capture to Hyprland. The temporary override ends when the last HDR output turns off or the plugin exits. It does not change existing screenshots.
+
 ## Update or remove
 
 ```sh

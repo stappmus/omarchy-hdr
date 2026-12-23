@@ -3,7 +3,6 @@ import contextlib
 import fcntl
 import json
 import os
-import os
 import select
 import signal
 import socket
@@ -190,10 +189,14 @@ def serve(out):
 
 
 def session():
+    from capture import set_capture
+
     launcher = Path(__file__).with_name("omarchy-hdr")
     workers = {}
+    capture_active = False
 
     def stop(name):
+        nonlocal capture_active
         worker = workers.pop(name, None)
         if worker is not None:
             worker.stdin.close()
@@ -203,8 +206,11 @@ def session():
                 worker.kill()
                 worker.wait()
             worker.stdout.close()
+            if capture_active and not workers:
+                capture_active = set_capture(False)
 
     def start(out):
+        nonlocal capture_active
         lua = Path(__file__).with_name("hdr.lua")
         reply = run("hyprctl", "eval", "dofile(" + json.dumps(str(lua)) + ")")
         if reply not in ("", "ok", "nil"):
@@ -226,6 +232,8 @@ def session():
         if line != "ready":
             stop(out.name)
             raise RuntimeError(line or "Could not start HDR")
+        if not capture_active:
+            capture_active = set_capture(True)
 
     def restore():
         if not STATE.exists() and not workers: return
